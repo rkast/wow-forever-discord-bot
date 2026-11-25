@@ -1,0 +1,28 @@
+{
+  "name": "wow-levelbot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "index.ts",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@pinta365/blizzard_api": "^0.8.5",
+    "better-sqlite3": "^13.2.0",
+    "discord.js": "^14.16.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "packageManager": "pnpm@12.4.2"
+}
