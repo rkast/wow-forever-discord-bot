@@ -16,7 +16,7 @@ import { createClient } from "@pinta365/blizzard_api";
 const TOKEN = process.env.DISCORD_TOKEN;
 if (!TOKEN) throw new Error("DISCORD_TOKEN is not set");
 
-const DB_PATH = process.env.DB_PATH ?? "levelbot.db";
+const DB_PATH = process.env.DB_PATH ?? "./data/levelbot.db";
 const POLL_MINUTES = Number(process.env.POLL_MINUTES ?? 5);
 
 const CLIENT_ID = process.env.BLIZZARD_CLIENT_ID;

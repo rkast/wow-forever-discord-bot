@@ -1,0 +1,7 @@
+services:
+  bot:
+    build: .
+    container_name: wow-levelbot
+    restart: unless-stopped
+    env_file:
+      - .env
