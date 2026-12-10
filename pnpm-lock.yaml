@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@pinta365/blizzard_api':
-        specifier: ^0.8.5
-        version: 0.8.7
+        specifier: ^0.9.1
+        version: 0.9.1
       better-sqlite3:
         specifier: ^13.2.0
         version: 13.2.0
@@ -378,8 +378,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@pinta365/blizzard_api@0.8.7':
-    resolution: {integrity: sha512-wKjkr+f4smhpvgcYVYBtl6yMcqndrrhbneuNH6k069ZWkkq05JooAipNLtvlevmse/WK5THQzLmkXlZHBgdbuA==}
+  '@pinta365/blizzard_api@0.9.1':
+    resolution: {integrity: sha512-XqF6d8Y1RLNI39y426B9i4XXyTQxecG+LTrI4xDMfpfU2atzzuB9zi4g1BrXyaUQJHJYX9KQQjWF0a7yg+yUag==}
 
   '@sapphire/async-queue@1.5.5':
     resolution: {integrity: sha512-cvGzxbba6sav2zZkH8GPf2oGk9yYoD5qrNWdu9fRehifgnFZJMV+nuy2nON2roRO4yQQ+v7MK/Pktl/HgfsUXg==}
@@ -613,7 +613,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@pinta365/blizzard_api@0.8.7': {}
+  '@pinta365/blizzard_api@0.9.1': {}
 
   '@sapphire/async-queue@1.5.5': {}
 

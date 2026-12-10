@@ -13,7 +13,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@pinta365/blizzard_api": "^0.8.5",
+    "@pinta365/blizzard_api": "^0.9.1",
     "better-sqlite3": "^13.2.0",
     "discord.js": "^14.16.0",
     "dotenv": "^18.0.10"
