@@ -11,6 +11,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import Database from "better-sqlite3";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 import { createClient } from "@pinta365/blizzard_api";
 
 const TOKEN = process.env.DISCORD_TOKEN;
@@ -64,6 +66,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 // ---------------------------------------------------------------------------
 // DATABASE
 // ---------------------------------------------------------------------------
+mkdirSync(dirname(DB_PATH), { recursive: true });
 const db = new Database(DB_PATH);
 db.exec(`
   CREATE TABLE IF NOT EXISTS characters (
