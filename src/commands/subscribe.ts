@@ -1,6 +1,7 @@
-import { EmbedBuilder, MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
-import { q, type CharacterRow } from "../db.js";
+import { MessageFlags, PermissionFlagsBits, type ChatInputCommandInteraction } from "discord.js";
+import { q } from "../db.js";
 import { fetchSnapshot } from "../blizzard.js";
+import { levelMilestoneText } from "../poller.js";
 import { cap, totalKills } from "../util.js";
 
 const EPHEMERAL = MessageFlags.Ephemeral;
@@ -53,9 +54,12 @@ export async function handleSubscribe(i: ChatInputCommandInteraction) {
     snap.itemLevel,
     totalKills(snap.kills),
     JSON.stringify(snap.kills),
+    snap.equipped != null ? JSON.stringify(snap.equipped) : null,
   );
   const ilvlNote = snap.itemLevel != null ? `, item level ${snap.itemLevel}` : "";
-  await i.editReply(`Subscribed **${name}** (currently level ${snap.level}${ilvlNote}).`);
+  const milestone = levelMilestoneText(snap.level);
+  const flavorNote = milestone ? `\n✨ *${milestone}*` : "";
+  await i.editReply(`Subscribed **${name}** (currently level ${snap.level}${ilvlNote}).${flavorNote}`);
 }
 
 export async function handleUnsubscribe(i: ChatInputCommandInteraction) {
@@ -78,23 +82,4 @@ export async function handleUnsubscribe(i: ChatInputCommandInteraction) {
 
   q.deleteChar.run(i.guildId!, name);
   await i.reply({ content: `Unsubscribed **${name}**.`, flags: EPHEMERAL });
-}
-
-export async function handleLevels(i: ChatInputCommandInteraction) {
-  const rows = q.listGuild.all(i.guildId!);
-  if (rows.length === 0) {
-    await i.reply("No characters are subscribed yet.");
-    return;
-  }
-
-  const lines = rows.map((r: CharacterRow) => {
-    const bits = [`level ${r.level}`];
-    if (r.race && r.class) bits.push(`${r.race} ${r.class}`);
-    if (r.item_level != null) bits.push(`iLvl ${r.item_level}`);
-    return `**${r.name}** — ${bits.join(" · ")} (<@${r.owner_id}>)`;
-  });
-  const embed = new EmbedBuilder()
-    .setTitle("Tracked characters")
-    .setDescription(lines.join("\n").slice(0, 4000));
-  await i.reply({ embeds: [embed], allowedMentions: { parse: [] } });
 }

@@ -7,8 +7,9 @@ import {
   type Interaction,
 } from "discord.js";
 import { q } from "../db.js";
-import { handleSetChannel, handleSubscribe, handleUnsubscribe, handleLevels } from "./subscribe.js";
-import { handleDetails } from "./details.js";
+import { handleSetChannel, handleSubscribe, handleUnsubscribe } from "./subscribe.js";
+import { handleLevels, handleLevelsButton, handleLevelsSelect } from "./levels.js";
+import { handleDetails, handleDetailsButton } from "./details.js";
 
 const EPHEMERAL = MessageFlags.Ephemeral;
 
@@ -86,6 +87,15 @@ export async function handleInteraction(interaction: Interaction) {
   try {
     if (interaction.isAutocomplete()) {
       await handleAutocomplete(interaction);
+      return;
+    }
+    if (interaction.isButton()) {
+      if (await handleDetailsButton(interaction)) return;
+      await handleLevelsButton(interaction);
+      return;
+    }
+    if (interaction.isStringSelectMenu()) {
+      await handleLevelsSelect(interaction);
       return;
     }
     if (!interaction.isChatInputCommand()) return;

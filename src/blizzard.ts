@@ -1,7 +1,7 @@
 import { createClient } from "@pinta365/blizzard_api";
 import { CLIENT_ID, CLIENT_SECRET, REGION } from "./config.js";
-import { isNotFound, splitName, flattenKills } from "./util.js";
-import type { KillMap } from "./db.js";
+import { isNotFound, splitName, flattenKills, flattenEquipped } from "./util.js";
+import type { EquippedMap, KillMap } from "./db.js";
 
 // ---------------------------------------------------------------------------
 // DATA SOURCE: WoW: Forever via @pinta365/blizzard_api
@@ -24,13 +24,14 @@ export async function optionally<T>(p: Promise<T>): Promise<T | undefined> {
   });
 }
 
-/** Boss-kill progress + vitals snapshot for one character. */
+/** Boss-kill progress + gear + vitals snapshot for one character. */
 export interface Snapshot {
   level: number;
   race: string;
   class: string;
   itemLevel: number | null;
   kills: KillMap;
+  equipped: EquippedMap | null;
 }
 
 export type SnapshotResult =
@@ -39,16 +40,18 @@ export type SnapshotResult =
   | { status: "error" };
 
 /**
- * Fetch a character's profile plus its dungeon and raid progress in one go.
- * A 404 on the profile (or any part) means "not found"; other failures are transient.
+ * Fetch a character's profile plus its dungeon, raid, and equipped gear in one go.
+ * A 404 on the profile means "not found"; other failures are transient.
  */
 export async function fetchSnapshot(fullName: string): Promise<SnapshotResult> {
   const [name, surname] = splitName(fullName);
   try {
-    const [profile, dungeons, raids] = await Promise.all([
+    const [profile, dungeons, raids, achStats, equipment] = await Promise.all([
       blizzardClient.wowForever.characterProfile(name, surname),
       optionally(blizzardClient.wowForever.characterEncounterDungeons(name, surname)),
       optionally(blizzardClient.wowForever.characterEncounterRaids(name, surname)),
+      optionally(blizzardClient.wowForever.characterAchievementStatistics(name, surname)),
+      optionally(blizzardClient.wowForever.characterEquipments(name, surname)),
     ]);
     return {
       status: "ok",
@@ -58,7 +61,8 @@ export async function fetchSnapshot(fullName: string): Promise<SnapshotResult> {
         class: profile.character_class?.name ?? "",
         // Both item levels can be missing on some characters; keep whichever exists.
         itemLevel: profile.average_item_level ?? profile.equipped_item_level ?? null,
-        kills: flattenKills(dungeons, raids),
+        kills: flattenKills(dungeons, raids, achStats),
+        equipped: flattenEquipped(equipment),
       },
     };
   } catch (err) {
@@ -100,7 +104,9 @@ export async function isEndgameDungeon(instance: {
   id: number;
   name: string | null;
 }): Promise<boolean> {
-  const level = await minLevelOf(instance.id);
-  if (level !== undefined) return level >= 55;
+  if (instance.id > 0) {
+    const level = await minLevelOf(instance.id);
+    if (level !== undefined) return level >= 55;
+  }
   return ENDGAME_DUNGEON_NAMES.has((instance.name ?? "").toLowerCase());
 }

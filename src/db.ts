@@ -6,6 +6,9 @@ import { DB_PATH } from "./config.js";
 /** Boss-kill progress, flattened to one entry per encounter (+ difficulty), keyed stably for diffs. */
 export type KillMap = Record<string, { name: string; instance: string; count: number }>;
 
+/** Equipped items snapshot keyed by slot type, used to diff newly equipped epic/legendary drops. */
+export type EquippedMap = Record<string, { id: number; name: string; quality: string }>;
+
 mkdirSync(dirname(DB_PATH), { recursive: true });
 export const db: Database.Database = new Database(DB_PATH);
 db.pragma("journal_mode = WAL");
@@ -34,6 +37,7 @@ for (const [column, ddl] of [
   ["item_level", "item_level INTEGER"],
   ["kills", "kills INTEGER NOT NULL DEFAULT 0"],
   ["progress", "progress TEXT"],
+  ["equipped", "equipped TEXT"],
 ] as const) {
   if (!existingColumns.has(column)) db.exec(`ALTER TABLE characters ADD COLUMN ${ddl}`);
 }
@@ -49,6 +53,8 @@ export interface CharacterRow {
   kills: number;
   /** JSON of the last-seen KillMap; null until the first scan after this feature shipped. */
   progress: string | null;
+  /** JSON of the last-seen EquippedMap; null until the first scan after this feature shipped. */
+  equipped: string | null;
 }
 
 export const q: {
@@ -66,12 +72,12 @@ export const q: {
     "SELECT * FROM characters WHERE guild_id = ? AND name = ?",
   ),
   insertChar: db.prepare(
-    `INSERT INTO characters (guild_id, name, owner_id, level, race, class, item_level, kills, progress)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO characters (guild_id, name, owner_id, level, race, class, item_level, kills, progress, equipped)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ),
   updateChar: db.prepare(
     `UPDATE characters
-        SET level = ?, race = ?, class = ?, item_level = ?, kills = ?, progress = ?
+        SET level = ?, race = ?, class = ?, item_level = ?, kills = ?, progress = ?, equipped = ?
       WHERE guild_id = ? AND name = ?`,
   ),
   deleteChar: db.prepare("DELETE FROM characters WHERE guild_id = ? AND name = ?"),

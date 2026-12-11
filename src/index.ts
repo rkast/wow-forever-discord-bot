@@ -25,6 +25,9 @@ type Options = Record<string, string>;
 interface LocalPayload {
   content?: string;
   embeds?: EmbedBuilder[];
+  components?: Array<{
+    toJSON(): { components?: Array<{ label?: string; placeholder?: string; custom_id?: string }> };
+  }>;
 }
 
 interface RenderableEmbed {
@@ -52,6 +55,12 @@ function printPayload(payload: string | LocalPayload): void {
   }
   if (payload.content) console.log(payload.content);
   for (const embed of payload.embeds ?? []) console.log(renderEmbed(embed));
+  for (const row of payload.components ?? []) {
+    const labels = (row.toJSON().components ?? [])
+      .map((c) => `[${c.label ?? c.placeholder ?? "?"}]`)
+      .join(" ");
+    if (labels) console.log(labels);
+  }
 }
 
 /** Stand-in for ChatInputCommandInteraction, backed by parsed `key=value` args. */
@@ -69,6 +78,8 @@ function makeChatInteraction(commandName: string, opts: Options): Interaction {
     },
     isChatInputCommand: (): boolean => true,
     isAutocomplete: (): boolean => false,
+    isButton: (): boolean => false,
+    isStringSelectMenu: (): boolean => false,
     isRepliable: (): boolean => true,
     deferReply: async (): Promise<void> => {
       i.deferred = true;
@@ -98,6 +109,8 @@ function makeAutocompleteInteraction(commandName: string, focused: string): Inte
     },
     isChatInputCommand: (): boolean => false,
     isAutocomplete: (): boolean => true,
+    isButton: (): boolean => false,
+    isStringSelectMenu: (): boolean => false,
     isRepliable: (): boolean => false,
     respond: async (rows: Array<{ name: string; value: string }>): Promise<void> => {
       if (rows.length === 0) {
@@ -115,10 +128,11 @@ const localClient = {
   channels: {
     fetch: async (
       _channelId: string,
-    ): Promise<{ isSendable(): boolean; send(msg: { content: string }): Promise<void> }> => ({
+    ): Promise<{ isSendable(): boolean; send(msg: LocalPayload): Promise<void> }> => ({
       isSendable: () => true,
-      send: async (msg: { content: string }): Promise<void> => {
-        console.log(`\n[announcement] ${msg.content}`);
+      send: async (msg: LocalPayload): Promise<void> => {
+        console.log("\n[announcement]");
+        printPayload(msg);
       },
     }),
   },
